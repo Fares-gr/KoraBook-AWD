@@ -1,0 +1,118 @@
+{
+  "realm": "korabook",
+  "enabled": true,
+  "accessTokenLifespan": 1800,
+  "sslRequired": "none",
+  "roles": {
+    "client": {
+      "reservation-service": [
+        {
+          "name": "user",
+          "description": "Joueur / gérant : lecture et actions courantes"
+        },
+        {
+          "name": "admin",
+          "description": "Administrateur : création, modification, suppression"
+        }
+      ]
+    }
+  },
+  "clients": [
+    {
+      "clientId": "gateway",
+      "name": "API Gateway KoraBook",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "gateway-secret",
+      "rootUrl": "http://localhost:8080",
+      "redirectUris": [
+        "http://localhost:8080/*",
+        "https://oauth.pstmn.io/v1/callback"
+      ],
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect"
+    },
+    {
+      "clientId": "reservation-service",
+      "name": "ms-reservation - KoraBook",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "reservation-secret",
+      "rootUrl": "http://localhost:8082",
+      "redirectUris": [
+        "http://localhost:8082/*",
+        "https://oauth.pstmn.io/v1/callback"
+      ],
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect"
+    }
+  ],
+  "users": [
+    {
+      "username": "admin1",
+      "enabled": true,
+      "email": "admin1@korabook.tn",
+      "emailVerified": true,
+      "firstName": "Ahmed",
+      "lastName": "Admin",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin123",
+          "temporary": false
+        }
+      ],
+      "clientRoles": {
+        "reservation-service": [
+          "admin",
+          "user"
+        ]
+      }
+    },
+    {
+      "username": "user1",
+      "enabled": true,
+      "email": "user1@korabook.tn",
+      "emailVerified": true,
+      "firstName": "Amine",
+      "lastName": "Joueur",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "user123",
+          "temporary": false
+        }
+      ],
+      "clientRoles": {
+        "reservation-service": [
+          "user"
+        ]
+      }
+    },
+    {
+      "username": "service-account-gateway",
+      "enabled": true,
+      "serviceAccountClientId": "gateway",
+      "clientRoles": {
+        "reservation-service": [
+          "user"
+        ]
+      }
+    },
+    {
+      "username": "service-account-reservation-service",
+      "enabled": true,
+      "serviceAccountClientId": "reservation-service",
+      "clientRoles": {
+        "reservation-service": [
+          "admin",
+          "user"
+        ]
+      }
+    }
+  ]
+}
