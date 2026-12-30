@@ -1,0 +1,207 @@
+{
+  "info": {
+    "_postman_id": "cf1934d4-a592-5dbf-951f-1c4eedc9027b",
+    "name": "KoraBook - ms-joueur (Khaled Khamessi)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "ms-joueur (via la Gateway)",
+      "item": [
+        {
+          "name": "Lister les joueurs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/api/joueurs",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "api",
+                "joueurs"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code de statut 2xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer un joueur",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway}}/api/joueurs",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "api",
+                "joueurs"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"keycloakId\": \"user3\",\n  \"nom\": \"Haddad\",\n  \"prenom\": \"Yassine\",\n  \"email\": \"yassine@korabook.tn\",\n  \"telephone\": \"22000003\",\n  \"ville\": \"Ariana\",\n  \"sportsPreferes\": [\n    \"FOOT5\"\n  ],\n  \"niveau\": \"DEBUTANT\",\n  \"postePrefere\": \"Attaquant\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code de statut 2xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Matchs ouverts à Ariana",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gateway}}/api/annonces?ville=Ariana",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "api",
+                "annonces"
+              ],
+              "query": [
+                {
+                  "key": "ville",
+                  "value": "Ariana"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code de statut 2xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Publier une annonce",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway}}/api/annonces",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "api",
+                "annonces"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"auteurId\": \"user1\",\n  \"reservationId\": 1,\n  \"terrainNom\": \"Foot 5 - A\",\n  \"ville\": \"Ariana\",\n  \"sport\": \"FOOT5\",\n  \"date\": \"{{date}}\",\n  \"heure\": \"20:00\",\n  \"niveauRecherche\": \"INTERMEDIAIRE\",\n  \"placesTotal\": 2\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code de statut 2xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Créer une équipe",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{gateway}}/api/equipes",
+              "host": [
+                "{{gateway}}"
+              ],
+              "path": [
+                "api",
+                "equipes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nom\": \"Les Lions d'Ariana\",\n  \"sport\": \"FOOT5\",\n  \"capitaineId\": \"user1\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Code de statut 2xx', function () {",
+                  "    pm.expect(pm.response.code).to.be.within(200, 299);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "gateway",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "date",
+      "value": "2027-02-15"
+    }
+  ]
+}
