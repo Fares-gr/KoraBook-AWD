@@ -1,0 +1,81 @@
+# KoraBook - application multi-conteneurs
+# Images nommées ${DOCKERHUB_USER}/korabook-... : la variable est définie dans le fichier .env
+# Version KillerCoda : aucune ligne build, les images sont téléchargées depuis Docker Hub
+services:
+
+  # Annuaire des services
+  eureka-server:
+    image: ${DOCKERHUB_USER}/korabook-eureka:1.0
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+
+  # ms-joueur (Khaled Khamessi)
+  ms-joueur:
+    image: ${DOCKERHUB_USER}/korabook-joueur:1.0
+    container_name: ms-joueur
+    ports:
+      - "8084:8084"
+    depends_on:
+      - mongo-joueur
+      - eureka-server
+      - keycloak
+      - rabbitmq
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8180/realms/korabook
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8180/realms/korabook/protocol/openid-connect/certs
+      - SPRING_MONGODB_URI=mongodb://mongo-joueur:27017/joueur_db
+      - SPRING_RABBITMQ_HOST=rabbitmq
+
+  # Base de données privée de ms-joueur
+  mongo-joueur:
+    image: mongo:8
+    container_name: mongo-joueur
+    restart: unless-stopped
+    ports:
+      - "27018:27017"
+    volumes:
+      - mongo-joueur-data:/data/db
+
+  # Point d'entrée unique
+  api-gateway:
+    image: ${DOCKERHUB_USER}/korabook-gateway:1.0
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - eureka-server
+      - keycloak
+      - ms-joueur
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8180/realms/korabook
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8180/realms/korabook/protocol/openid-connect/certs
+
+  # Serveur d'authentification (OAuth2 / OpenID Connect)
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.1
+    container_name: keycloak
+    restart: always
+    # --import-realm : importe automatiquement keycloak/korabook-realm.json au démarrage
+    command: start-dev --http-port=8180 --import-realm
+    environment:
+      - KC_BOOTSTRAP_ADMIN_USERNAME=admin
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=admin
+      - KC_HOSTNAME_STRICT=false
+    ports:
+      - "8180:8180"
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import
+
+  # Broker de messages (console : http://localhost:15672, guest / guest)
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+volumes:
+  mongo-joueur-data:
