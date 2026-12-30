@@ -1,0 +1,86 @@
+# KoraBook - application multi-conteneurs
+# Images nommées ${DOCKERHUB_USER}/korabook-... : la variable est définie dans le fichier .env
+# Version KillerCoda : aucune ligne build, les images sont téléchargées depuis Docker Hub
+services:
+
+  # Annuaire des services
+  eureka-server:
+    image: ${DOCKERHUB_USER}/korabook-eureka:1.0
+    container_name: eureka-server
+    ports:
+      - "8761:8761"
+
+  # ms-complexe (Cyrine Ben Razzek)
+  ms-complexe:
+    image: ${DOCKERHUB_USER}/korabook-complexe:1.0
+    container_name: ms-complexe
+    ports:
+      - "8081:8081"
+    depends_on:
+      - mysql-complexe
+      - eureka-server
+      - keycloak
+      - rabbitmq
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8180/realms/korabook
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8180/realms/korabook/protocol/openid-connect/certs
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-complexe:3306/complexe_db?createDatabaseIfNotExist=true
+      - SPRING_DATASOURCE_USERNAME=root
+      - SPRING_DATASOURCE_PASSWORD=root
+      - SPRING_RABBITMQ_HOST=rabbitmq
+
+  # Base de données privée de ms-complexe
+  mysql-complexe:
+    image: mysql:8.4
+    container_name: mysql-complexe
+    restart: unless-stopped
+    environment:
+      - MYSQL_ROOT_PASSWORD=root
+      - MYSQL_DATABASE=complexe_db
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-complexe-data:/var/lib/mysql
+
+  # Point d'entrée unique
+  api-gateway:
+    image: ${DOCKERHUB_USER}/korabook-gateway:1.0
+    container_name: api-gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - eureka-server
+      - keycloak
+      - ms-complexe
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI=http://localhost:8180/realms/korabook
+      - SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI=http://keycloak:8180/realms/korabook/protocol/openid-connect/certs
+
+  # Serveur d'authentification (OAuth2 / OpenID Connect)
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.1
+    container_name: keycloak
+    restart: always
+    # --import-realm : importe automatiquement keycloak/korabook-realm.json au démarrage
+    command: start-dev --http-port=8180 --import-realm
+    environment:
+      - KC_BOOTSTRAP_ADMIN_USERNAME=admin
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=admin
+      - KC_HOSTNAME_STRICT=false
+    ports:
+      - "8180:8180"
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import
+
+  # Broker de messages (console : http://localhost:15672, guest / guest)
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+volumes:
+  mysql-complexe-data:
